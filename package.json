@@ -1,0 +1,42 @@
+{
+  "name": "cricket-vr",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:web": "next dev",
+    "dev:server": "node server/socket-server.js",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "server": "node server/socket-server.js"
+  },
+  "dependencies": {
+    "@react-three/drei": "9.109.2",
+    "@react-three/fiber": "8.16.8",
+    "@react-three/rapier": "1.4.0",
+    "@tanstack/react-query": "5.51.11",
+    "autoprefixer": "10.4.19",
+    "clsx": "2.1.1",
+    "cors": "2.8.5",
+    "express": "4.19.2",
+    "framer-motion": "11.3.19",
+    "gsap": "3.12.5",
+    "howler": "2.2.4",
+    "idb": "8.0.0",
+    "next": "^14.2.35",
+    "postcss": "8.4.40",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "socket.io-client": "4.7.5",
+    "socket.io": "4.7.5",
+    "tailwindcss": "3.4.7",
+    "three": "0.166.1",
+    "zustand": "4.5.4"
+  },
+  "devDependencies": {
+    "eslint": "8.57.0",
+    "eslint-config-next": "14.2.5",
+    "prettier": "3.3.3"
+  }
+}
