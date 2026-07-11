@@ -28,9 +28,20 @@ export const Ball = forwardRef(function Ball({ path, visible }, ref) {
   if (!path) return null;
 
   return (
-    <mesh ref={meshRef} visible={visible} castShadow position={[path.release.x, path.release.y, path.release.z]}>
-      <sphereGeometry args={[0.036, 16, 16]} />
-      <meshStandardMaterial color="#b8302f" roughness={0.35} />
+    <mesh
+      ref={meshRef}
+      visible={visible}
+      castShadow
+      position={[path.release.x, path.release.y, path.release.z]}
+    >
+      <sphereGeometry args={[0.065, 20, 20]} />
+      <meshStandardMaterial
+        color="#e43f3f"
+        emissive="#7a1111"
+        emissiveIntensity={0.45}
+        roughness={0.28}
+      />
+      <pointLight intensity={0.45} distance={2.2} color="#ff6262" />
     </mesh>
   );
 });
@@ -44,10 +55,20 @@ export function samplePath(path, t, bounceT = 0.55) {
   const { release, bounce, arrival } = path;
   if (t <= bounceT) {
     const localT = t / bounceT;
-    return quadBezier(release, midpoint(release, bounce, 0.5, true), bounce, localT);
+    return quadBezier(
+      release,
+      midpoint(release, bounce, 0.5, true),
+      bounce,
+      localT,
+    );
   }
   const localT = (t - bounceT) / (1 - bounceT);
-  return quadBezier(bounce, midpoint(bounce, arrival, 0.5, false), arrival, localT);
+  return quadBezier(
+    bounce,
+    midpoint(bounce, arrival, 0.5, false),
+    arrival,
+    localT,
+  );
 }
 
 function midpoint(a, b, bulge, isFirstHalf) {

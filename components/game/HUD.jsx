@@ -18,6 +18,7 @@ export function HUD() {
   const cameraMode = useGameStore((s) => s.cameraMode);
   const setCameraMode = useGameStore((s) => s.setCameraMode);
   const controlMode = useSettingsStore((s) => s.controlMode);
+  const setControlMode = useSettingsStore((s) => s.setControlMode);
   const homeTeamId = useMatchStore((s) => s.homeTeamId);
   const awayTeamId = useMatchStore((s) => s.awayTeamId);
   const settings = useMatchStore((s) => s.settings);
@@ -78,20 +79,71 @@ export function HUD() {
               exit={{ opacity: 0 }}
               className="glass-panel rounded-full px-5 py-2 font-display text-lg tracking-wide text-shimmer"
             >
-              SWING NOW
+              BALL RELEASED - SWING NOW
+            </motion.div>
+          )}
+          {phase === "run-up" && (
+            <motion.div
+              key="run-up"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="glass-panel rounded-full px-5 py-2 font-display text-base tracking-wide text-flood-400"
+            >
+              BOWLER RUN-UP
             </motion.div>
           )}
         </AnimatePresence>
       </div>
 
-      {controlMode === "desktop" && (
-        <div className="pointer-events-auto absolute bottom-4 right-4 hidden max-w-xs rounded-xl bg-black/35 px-4 py-3 font-body text-[11px] text-white/65 backdrop-blur md:block">
-          <div className="mb-1 font-display text-sm text-flood-400">
-            Desktop Controls
+      <div className="pointer-events-auto absolute bottom-4 left-4 w-[min(360px,calc(100vw-2rem))] rounded-2xl bg-black/45 px-3 py-3 font-body text-white/75 backdrop-blur">
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <div>
+            <div className="font-display text-sm text-flood-400">
+              Desktop Controls
+            </div>
+            <div className="text-[10px] uppercase tracking-widest text-white/45">
+              Space/Enter also works
+            </div>
           </div>
-          Space/Enter swing. A/D aim. W loft. S defend. Shift power.
+          {controlMode !== "desktop" && (
+            <button
+              onClick={() => setControlMode("desktop")}
+              className="rounded-lg bg-flood-500 px-3 py-1.5 font-display text-xs text-black"
+            >
+              Enable
+            </button>
+          )}
         </div>
-      )}
+        <div className="grid grid-cols-5 gap-2">
+          <ControlButton
+            label="Off"
+            detail={{ direction: -1 }}
+            onActivate={() => setControlMode("desktop")}
+          />
+          <ControlButton
+            label="Leg"
+            detail={{ direction: 1 }}
+            onActivate={() => setControlMode("desktop")}
+          />
+          <ControlButton
+            label="Loft"
+            detail={{ loft: -1 }}
+            onActivate={() => setControlMode("desktop")}
+          />
+          <ControlButton
+            label="Block"
+            detail={{ loft: 1, power: 0.75 }}
+            onActivate={() => setControlMode("desktop")}
+          />
+          <ControlButton
+            label="Hit"
+            primary
+            detail={{ swinging: true, direction: 1, power: 1.25 }}
+            onActivate={() => setControlMode("desktop")}
+          />
+        </div>
+      </div>
 
       {/* Outcome banner */}
       <div className="flex justify-center pb-6">
@@ -108,7 +160,7 @@ export function HUD() {
                 {formatOutcome(lastShot)}
               </div>
               <div className="font-body text-xs uppercase tracking-widest text-white/60">
-                {formatShotName(lastShot.shot)} · {lastShot.timing}
+                {formatShotName(lastShot.shot)} - {lastShot.timing}
               </div>
             </motion.div>
           )}
@@ -124,6 +176,32 @@ function formatOutcome(shot) {
   if (shot.isSix) return "SIX!";
   if (shot.isBoundary) return "FOUR!";
   return `${shot.runs} run${shot.runs === 1 ? "" : "s"}`;
+}
+
+function ControlButton({ label, detail, primary = false, onActivate }) {
+  const send = (active) => {
+    if (active) onActivate?.();
+    window.dispatchEvent(
+      new CustomEvent("crease-desktop-control", {
+        detail: active
+          ? { power: 1, durationMs: 180, ...detail }
+          : { power: 1, durationMs: 0 },
+      }),
+    );
+  };
+
+  return (
+    <button
+      onPointerDown={() => send(true)}
+      onPointerUp={() => send(false)}
+      onPointerLeave={() => send(false)}
+      className={`rounded-xl px-2 py-2.5 font-display text-xs transition active:scale-95 ${
+        primary ? "bg-flood-500 text-black" : "bg-white/10 text-white"
+      }`}
+    >
+      {label}
+    </button>
+  );
 }
 
 function formatShotName(shot) {

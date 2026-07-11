@@ -6,10 +6,10 @@ import * as THREE from "three";
 import { useGameStore } from "@/store/gameStore";
 
 const CAMERA_PRESETS = {
-  broadcast: { position: [0, 4.2, 8], lookAt: [0, 1, -6] },
-  bat: { position: [0.5, 1.5, 1.2], lookAt: [0, 1, -10] },
-  helmet: { position: [0, 1.7, 0.8], lookAt: [0, 1.2, -12] },
-  follow: { position: [0, 2.5, 4], lookAt: [0, 0.8, -4] },
+  broadcast: { position: [0, 3.2, 5.6], lookAt: [0, 0.9, -7] },
+  bat: { position: [0.38, 1.25, 2.05], lookAt: [0, 0.78, -7.5] },
+  helmet: { position: [0, 1.55, 1.05], lookAt: [0, 1.05, -10] },
+  follow: { position: [0, 2.1, 3.4], lookAt: [0, 0.85, -5] },
 };
 
 export function CameraRig() {
@@ -27,8 +27,11 @@ export function CameraRig() {
     // Slight dynamic push-in during the swing window for drama
     const swingBoost = phase === "swing-window" ? 0.85 : 1;
     camera.position.lerp(
-      targetPos.current.clone().multiplyScalar(1).setZ(targetPos.current.z * swingBoost),
-      0.06
+      targetPos.current
+        .clone()
+        .multiplyScalar(1)
+        .setZ(targetPos.current.z * swingBoost),
+      0.06,
     );
     camera.lookAt(targetLookAt.current);
   });

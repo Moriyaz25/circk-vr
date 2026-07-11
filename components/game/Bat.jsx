@@ -108,6 +108,31 @@ export const Bat = forwardRef(function Bat(_props, ref) {
     };
   }, [controlMode]);
 
+  useEffect(() => {
+    const reset = () => {
+      keyboardRef.current = {
+        swinging: false,
+        direction: 0,
+        loft: 0,
+        power: 1,
+      };
+    };
+    const handleControl = (event) => {
+      const detail = event.detail || {};
+      keyboardRef.current = {
+        swinging: !!detail.swinging,
+        direction: detail.direction || 0,
+        loft: detail.loft || 0,
+        power: detail.power || 1,
+      };
+      if (detail.durationMs) window.setTimeout(reset, detail.durationMs);
+    };
+
+    window.addEventListener("crease-desktop-control", handleControl);
+    return () =>
+      window.removeEventListener("crease-desktop-control", handleControl);
+  }, []);
+
   const latestMetrics = useRef(null);
 
   useImperativeHandle(ref, () => ({
@@ -132,9 +157,10 @@ export const Bat = forwardRef(function Bat(_props, ref) {
       };
     } else if (controlMode === "desktop") {
       const keys = keyboardRef.current;
+      const swingPower = keys.swinging ? 220 * keys.power : 35;
       sample = {
-        rotationRateGamma: (keys.direction || 0.15) * 210 * keys.power,
-        rotationRateBeta: keys.loft * 150,
+        rotationRateGamma: (keys.direction || 0.12) * swingPower,
+        rotationRateBeta: keys.loft * (keys.swinging ? 155 : 35),
         accelX: 0,
         accelY: 0,
         accelZ: keys.swinging ? -10 * keys.power : 0,
@@ -179,17 +205,26 @@ export const Bat = forwardRef(function Bat(_props, ref) {
   });
 
   return (
-    <group ref={groupRef} position={[0.5, 0.9, 0.4]}>
+    <group ref={groupRef} position={[0.22, 0.78, 0.08]}>
       <RigidBody ref={rigidRef} type="kinematicPosition" colliders="hull">
         {/* Handle */}
-        <mesh position={[0, 0.35, 0]} castShadow>
-          <cylinderGeometry args={[0.02, 0.025, 0.28, 12]} />
+        <mesh position={[0, 0.44, 0]} castShadow>
+          <cylinderGeometry args={[0.026, 0.032, 0.34, 12]} />
           <meshStandardMaterial color="#3a2416" roughness={0.6} />
         </mesh>
         {/* Blade */}
         <mesh position={[0, 0, 0]} castShadow>
-          <boxGeometry args={[0.11, 0.55, 0.035]} />
-          <meshStandardMaterial color="#d4a86a" roughness={0.45} />
+          <boxGeometry args={[0.17, 0.72, 0.055]} />
+          <meshStandardMaterial
+            color="#e6bd78"
+            emissive="#4a2f12"
+            emissiveIntensity={0.12}
+            roughness={0.42}
+          />
+        </mesh>
+        <mesh position={[0, -0.22, 0.03]} castShadow>
+          <boxGeometry args={[0.18, 0.035, 0.012]} />
+          <meshStandardMaterial color="#f8ead1" roughness={0.35} />
         </mesh>
       </RigidBody>
     </group>

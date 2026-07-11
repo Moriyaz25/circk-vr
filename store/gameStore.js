@@ -14,7 +14,7 @@ export const useGameStore = create((set, get) => ({
   target: null,
   lastShot: null,
   history: [],
-  cameraMode: "broadcast",
+  cameraMode: "bat",
 
   setDifficulty: (difficulty) => set({ difficulty }),
   setCameraMode: (cameraMode) => set({ cameraMode }),
